@@ -1,0 +1,32 @@
+graph TD
+    Start([CloudWatch Alert]) --> P1[Primitive 1: analyze_alert]
+    
+    P1 --> P2[Primitive 2: retrieve_runbooks]
+    
+    P2 --> P3[Primitive 3: propose_fix<br/>Bedrock LLM Reasoning]
+    
+    P3 --> P4[Primitive 4: execute_canary]
+    
+    P4 --> P5[Primitive 5: make_decision]
+    
+    P5 --> Decision{Decision?}
+    
+    Decision -->|Promote| Promote[Apply to Production]
+    Decision -->|Rollback| Rollback[Revert Changes]
+    
+    Promote --> P6[Primitive 6: audit_trail]
+    Rollback --> P6
+    
+    P6 --> P7[Primitive 7: update_learning]
+    
+    P7 --> End([Complete])
+    
+    style P3 fill:#ff9,stroke:#333,stroke-width:3px
+    style P4 fill:#9f9,stroke:#333,stroke-width:2px
+    style P5 fill:#99f,stroke:#333,stroke-width:2px
+    style Decision fill:#f96,stroke:#333,stroke-width:3px
+    
+    classDef reasoning fill:#ff9,stroke:#333,stroke-width:2px
+    classDef execution fill:#9f9,stroke:#333,stroke-width:2px
+    classDef decision fill:#99f,stroke:#333,stroke-width:2px
+    classDef audit fill:#f9f,stroke:#333,stroke-width:2px

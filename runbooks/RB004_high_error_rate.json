@@ -1,0 +1,125 @@
+{
+  "id": "RB004",
+  "title": "High Error Rate Remediation",
+  "version": "1.3.0",
+  "last_updated": "2024-10-15",
+  "applicable_alerts": [
+    "high_error_rate",
+    "5xx_errors",
+    "service_degradation"
+  ],
+  "applicable_services": [
+    "web-service",
+    "api-service"
+  ],
+  "applicable_metrics": [
+    "ErrorRate",
+    "5XXError",
+    "FailedRequestCount"
+  ],
+  "severity_levels": [
+    "high",
+    "critical"
+  ],
+  "description": "Remediation for high error rates (4xx/5xx). Addresses service failures, dependency issues, and configuration problems.",
+  "prerequisites": {
+    "required_permissions": [
+      "ecs:UpdateService",
+      "cloudwatch:GetMetricData",
+      "logs:FilterLogEvents"
+    ],
+    "required_tools": [
+      "aws-cli",
+      "jq"
+    ]
+  },
+  "remediation_steps": [
+    {
+      "step": 1,
+      "action": "analyze_error_logs",
+      "description": "Identify the types and causes of errors",
+      "commands": [
+        "aws logs filter-log-events --log-group-name /aws/ecs/web-service --filter-pattern 'ERROR' --start-time $(date -d '10 minutes ago' +%s)000 --limit 50"
+      ],
+      "expected_outcome": "Recent error logs retrieved"
+    },
+    {
+      "step": 2,
+      "action": "check_dependencies",
+      "description": "Verify all downstream dependencies are healthy",
+      "commands": [
+        "curl -s http://database-service:5432/health",
+        "curl -s http://cache-service:6379/ping"
+      ],
+      "expected_outcome": "All dependencies responding normally"
+    },
+    {
+      "step": 3,
+      "action": "rollback_recent_deployment",
+      "description": "Rollback to previous stable version if recent deployment caused issues",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --task-definition web-service:previous"
+      ],
+      "expected_outcome": "Service rolled back to stable version",
+      "rollback": "Re-deploy the newer version after investigation"
+    },
+    {
+      "step": 4,
+      "action": "restart_service",
+      "description": "Restart service to clear transient errors",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --force-new-deployment"
+      ],
+      "expected_outcome": "Service restarted",
+      "rollback": "No rollback needed"
+    },
+    {
+      "step": 5,
+      "action": "enable_circuit_breaker",
+      "description": "Enable circuit breaker to prevent cascading failures",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --deployment-configuration 'deploymentCircuitBreaker={enable=true,rollback=true}'"
+      ],
+      "expected_outcome": "Circuit breaker enabled",
+      "rollback": "Disable circuit breaker if needed"
+    },
+    {
+      "step": 6,
+      "action": "verify_error_rate",
+      "description": "Verify error rate has returned to normal",
+      "commands": [
+        "aws cloudwatch get-metric-statistics --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count --start-time $(date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Sum"
+      ],
+      "expected_outcome": "Error rate below 1%"
+    }
+  ],
+  "rollback_procedure": {
+    "description": "Rollback if remediation increases errors",
+    "steps": [
+      "Revert to known good task definition",
+      "Disable circuit breaker if causing issues",
+      "Scale up to handle increased load"
+    ]
+  },
+  "success_criteria": {
+    "error_rate_below": 0.01,
+    "5xx_count_below": 10,
+    "latency_p99_below_ms": 1000
+  },
+  "estimated_mttr_minutes": 8,
+  "risk_level": "high",
+  "requires_approval": false,
+  "tags": [
+    "errors",
+    "reliability",
+    "rollback",
+    "auto-remediation"
+  ],
+  "related_runbooks": [
+    "RB001",
+    "RB005"
+  ],
+  "references": [
+    "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
+  ]
+}

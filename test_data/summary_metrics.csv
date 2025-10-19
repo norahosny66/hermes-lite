@@ -1,0 +1,10 @@
+Metric,Baseline (Manual),Hermes-Lite,Improvement
+Average MTTR (minutes),20.41,3.79,81.5%
+Success Rate (%),83.3,96.7,+13.3%
+
+Alert Type,Baseline MTTR,Hermes MTTR,Improvement
+disk_space_low,21.53,3.31,84.6%
+high_cpu,19.16,3.96,79.4%
+high_error_rate,16.89,3.14,81.4%
+high_latency,19.12,5.46,71.5%
+high_memory,26.03,4.5,82.7%

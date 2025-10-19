@@ -1,0 +1,118 @@
+{
+  "id": "RB001",
+  "title": "High CPU Utilization Remediation",
+  "version": "1.2.0",
+  "last_updated": "2024-10-15",
+  "applicable_alerts": [
+    "high_cpu",
+    "cpu_spike",
+    "cpu_threshold_exceeded"
+  ],
+  "applicable_services": [
+    "web-service",
+    "api-service",
+    "worker-service"
+  ],
+  "applicable_metrics": [
+    "CPUUtilization",
+    "cpu_percent"
+  ],
+  "severity_levels": [
+    "medium",
+    "high",
+    "critical"
+  ],
+  "description": "Standard operating procedure for remediating high CPU utilization incidents. This runbook covers common causes such as runaway processes, inefficient queries, and resource contention.",
+  "prerequisites": {
+    "required_permissions": [
+      "ec2:DescribeInstances",
+      "ec2:RebootInstances",
+      "ecs:UpdateService",
+      "cloudwatch:GetMetricData"
+    ],
+    "required_tools": [
+      "aws-cli",
+      "kubectl"
+    ]
+  },
+  "remediation_steps": [
+    {
+      "step": 1,
+      "action": "identify_cause",
+      "description": "Identify the root cause of high CPU usage",
+      "commands": [
+        "top -b -n 1 | head -20",
+        "ps aux --sort=-%cpu | head -10"
+      ],
+      "expected_outcome": "List of processes consuming high CPU"
+    },
+    {
+      "step": 2,
+      "action": "check_recent_deployments",
+      "description": "Check if there were recent deployments that might have caused the issue",
+      "commands": [
+        "aws deploy list-deployments --application-name web-service --max-items 5"
+      ],
+      "expected_outcome": "Recent deployment history"
+    },
+    {
+      "step": 3,
+      "action": "scale_horizontally",
+      "description": "Scale out the service to distribute load",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --desired-count 4"
+      ],
+      "expected_outcome": "Service scaled to 4 instances",
+      "rollback": "aws ecs update-service --cluster production --service web-service --desired-count 2"
+    },
+    {
+      "step": 4,
+      "action": "restart_service",
+      "description": "Restart the service if scaling doesn't help",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --force-new-deployment"
+      ],
+      "expected_outcome": "Service restarted with fresh instances",
+      "rollback": "Revert to previous task definition"
+    },
+    {
+      "step": 5,
+      "action": "verify_metrics",
+      "description": "Verify that CPU utilization has returned to normal",
+      "commands": [
+        "aws cloudwatch get-metric-statistics --namespace AWS/ECS --metric-name CPUUtilization --dimensions Name=ServiceName,Value=web-service --start-time $(date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Average"
+      ],
+      "expected_outcome": "CPU utilization below 70%"
+    }
+  ],
+  "rollback_procedure": {
+    "description": "Rollback steps if remediation fails",
+    "steps": [
+      "Scale back to original instance count",
+      "Revert to previous task definition if deployment was changed",
+      "Notify on-call engineer for manual intervention"
+    ]
+  },
+  "success_criteria": {
+    "cpu_utilization_below": 70,
+    "error_rate_below": 0.01,
+    "latency_p99_below_ms": 500
+  },
+  "estimated_mttr_minutes": 5,
+  "risk_level": "low",
+  "requires_approval": false,
+  "tags": [
+    "cpu",
+    "performance",
+    "scaling",
+    "auto-remediation"
+  ],
+  "related_runbooks": [
+    "RB002",
+    "RB005"
+  ],
+  "references": [
+    "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+    "https://aws.amazon.com/premiumsupport/knowledge-center/ecs-high-cpu-usage/"
+  ]
+}

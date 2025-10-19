@@ -1,0 +1,118 @@
+{
+  "id": "RB002",
+  "title": "High Memory Utilization Remediation",
+  "version": "1.1.0",
+  "last_updated": "2024-10-15",
+  "applicable_alerts": [
+    "high_memory",
+    "memory_leak",
+    "oom_risk"
+  ],
+  "applicable_services": [
+    "web-service",
+    "api-service",
+    "cache-service"
+  ],
+  "applicable_metrics": [
+    "MemoryUtilization",
+    "memory_percent",
+    "available_memory_mb"
+  ],
+  "severity_levels": [
+    "medium",
+    "high",
+    "critical"
+  ],
+  "description": "Remediation procedure for high memory utilization. Addresses memory leaks, cache bloat, and insufficient memory allocation.",
+  "prerequisites": {
+    "required_permissions": [
+      "ec2:DescribeInstances",
+      "ecs:UpdateService",
+      "cloudwatch:GetMetricData"
+    ],
+    "required_tools": [
+      "aws-cli"
+    ]
+  },
+  "remediation_steps": [
+    {
+      "step": 1,
+      "action": "check_memory_usage",
+      "description": "Identify processes consuming high memory",
+      "commands": [
+        "free -m",
+        "ps aux --sort=-%mem | head -10"
+      ],
+      "expected_outcome": "List of memory-intensive processes"
+    },
+    {
+      "step": 2,
+      "action": "clear_application_cache",
+      "description": "Clear application-level caches to free memory",
+      "commands": [
+        "redis-cli FLUSHDB",
+        "curl -X POST http://localhost:8080/admin/cache/clear"
+      ],
+      "expected_outcome": "Cache cleared, memory freed",
+      "rollback": "Cache will rebuild automatically"
+    },
+    {
+      "step": 3,
+      "action": "restart_service",
+      "description": "Restart service to clear memory leaks",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --force-new-deployment"
+      ],
+      "expected_outcome": "Service restarted with fresh memory state",
+      "rollback": "Revert to previous task definition"
+    },
+    {
+      "step": 4,
+      "action": "increase_memory_limit",
+      "description": "Increase memory allocation if consistently high",
+      "commands": [
+        "aws ecs register-task-definition --family web-service --memory 2048 --cpu 1024"
+      ],
+      "expected_outcome": "Task definition updated with higher memory",
+      "rollback": "Revert to previous task definition with lower memory"
+    },
+    {
+      "step": 5,
+      "action": "verify_metrics",
+      "description": "Verify memory utilization has normalized",
+      "commands": [
+        "aws cloudwatch get-metric-statistics --namespace AWS/ECS --metric-name MemoryUtilization --dimensions Name=ServiceName,Value=web-service --start-time $(date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Average"
+      ],
+      "expected_outcome": "Memory utilization below 75%"
+    }
+  ],
+  "rollback_procedure": {
+    "description": "Rollback if remediation causes issues",
+    "steps": [
+      "Revert task definition to previous version",
+      "Restore cache from backup if needed",
+      "Scale horizontally if memory cannot be increased"
+    ]
+  },
+  "success_criteria": {
+    "memory_utilization_below": 75,
+    "error_rate_below": 0.01,
+    "no_oom_kills": true
+  },
+  "estimated_mttr_minutes": 7,
+  "risk_level": "medium",
+  "requires_approval": false,
+  "tags": [
+    "memory",
+    "performance",
+    "cache",
+    "auto-remediation"
+  ],
+  "related_runbooks": [
+    "RB001",
+    "RB003"
+  ],
+  "references": [
+    "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html#container_definitions"
+  ]
+}

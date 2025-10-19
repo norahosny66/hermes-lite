@@ -1,0 +1,419 @@
+{
+  "agent_name": "Hermes-Lite Incident Remediator",
+  "version": "1.0.0",
+  "description": "Autonomous agent for detecting, analyzing, and remediating production incidents using AWS Bedrock and AgentCore primitives",
+  "bedrock_model": "anthropic.claude-3-sonnet-20240229-v1:0",
+  "primitives": [
+    {
+      "id": "analyze_alert",
+      "name": "Analyze Alert",
+      "description": "Parse and analyze incoming incident alerts to extract structured information",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alert_event": {
+            "type": "object",
+            "description": "Raw alert event from CloudWatch or monitoring system"
+          }
+        },
+        "required": ["alert_event"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "alert_type": {
+            "type": "string",
+            "description": "Type of alert (e.g., high_cpu, high_memory, disk_space)"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "service": {
+            "type": "string",
+            "description": "Affected service name"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Metric that triggered the alert"
+          },
+          "current_value": {
+            "type": "number",
+            "description": "Current value of the metric"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Threshold that was exceeded"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable alert description"
+          }
+        }
+      },
+      "implementation": "lambda:agent_runner:analyze_alert"
+    },
+    {
+      "id": "retrieve_runbooks",
+      "name": "Retrieve Runbooks",
+      "description": "Retrieve relevant SRE runbooks from S3 based on alert analysis",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alert_analysis": {
+            "type": "object",
+            "description": "Structured alert information from analyze_alert primitive"
+          }
+        },
+        "required": ["alert_analysis"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "runbooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "applicable_alerts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "remediation_steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "success_rate": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "implementation": "lambda:agent_runner:retrieve_runbooks"
+    },
+    {
+      "id": "propose_fix",
+      "name": "Propose Remediation Fix",
+      "description": "Use Bedrock LLM to reason about the incident and propose the best remediation strategy",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alert_analysis": {
+            "type": "object",
+            "description": "Structured alert information"
+          },
+          "runbooks": {
+            "type": "array",
+            "description": "Available runbooks for this incident type"
+          }
+        },
+        "required": ["alert_analysis", "runbooks"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "root_cause": {
+            "type": "string",
+            "description": "Identified root cause of the incident"
+          },
+          "runbook_id": {
+            "type": "string",
+            "description": "Selected runbook ID"
+          },
+          "reasoning": {
+            "type": "string",
+            "description": "Explanation of why this runbook was chosen"
+          },
+          "safety_notes": {
+            "type": "string",
+            "description": "Safety considerations and precautions"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Confidence score for this recommendation"
+          }
+        }
+      },
+      "implementation": "bedrock:reasoning"
+    },
+    {
+      "id": "execute_canary",
+      "name": "Execute Canary Remediation",
+      "description": "Apply the remediation fix to a canary environment and collect health metrics",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "description": "Unique incident identifier"
+          },
+          "remediation_plan": {
+            "type": "object",
+            "description": "Remediation plan from propose_fix primitive"
+          }
+        },
+        "required": ["incident_id", "remediation_plan"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the canary execution succeeded"
+          },
+          "baseline_metrics": {
+            "type": "object",
+            "description": "Metrics before remediation"
+          },
+          "after_metrics": {
+            "type": "object",
+            "description": "Metrics after remediation"
+          },
+          "metrics_delta": {
+            "type": "object",
+            "description": "Change in metrics (negative = improvement)"
+          }
+        }
+      },
+      "implementation": "lambda:canary_action"
+    },
+    {
+      "id": "make_decision",
+      "name": "Make Promote/Rollback Decision",
+      "description": "Analyze canary metrics and decide whether to promote or rollback",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "canary_result": {
+            "type": "object",
+            "description": "Results from execute_canary primitive"
+          }
+        },
+        "required": ["canary_result"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["promote", "rollback"],
+            "description": "Final decision"
+          },
+          "reasoning": {
+            "type": "string",
+            "description": "Explanation of the decision"
+          },
+          "metrics_summary": {
+            "type": "object",
+            "description": "Summary of key metrics that influenced the decision"
+          }
+        }
+      },
+      "implementation": "lambda:agent_runner:make_decision"
+    },
+    {
+      "id": "audit_trail",
+      "name": "Save Audit Trail",
+      "description": "Save comprehensive audit logs to S3 and DynamoDB for compliance and learning",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": "string"
+          },
+          "alert_analysis": {
+            "type": "object"
+          },
+          "remediation_plan": {
+            "type": "object"
+          },
+          "canary_result": {
+            "type": "object"
+          },
+          "decision": {
+            "type": "string"
+          }
+        },
+        "required": ["incident_id", "alert_analysis", "remediation_plan", "decision"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "audit_saved": {
+            "type": "boolean"
+          },
+          "s3_key": {
+            "type": "string"
+          },
+          "dynamodb_record": {
+            "type": "boolean"
+          }
+        }
+      },
+      "implementation": "lambda:agent_runner:save_audit_trail"
+    },
+    {
+      "id": "update_learning",
+      "name": "Update Learning Heuristics",
+      "description": "Update runbook success rates and learning data based on incident outcome",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "runbook_id": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["runbook_id", "success"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "boolean"
+          },
+          "new_success_rate": {
+            "type": "number"
+          },
+          "total_uses": {
+            "type": "integer"
+          }
+        }
+      },
+      "implementation": "lambda:agent_runner:update_runbook_stats"
+    }
+  ],
+  "workflow": {
+    "name": "Incident Remediation Workflow",
+    "description": "End-to-end workflow for autonomous incident detection and remediation",
+    "steps": [
+      {
+        "step": 1,
+        "primitive": "analyze_alert",
+        "description": "Parse incoming alert and extract structured information",
+        "inputs": {
+          "alert_event": "${trigger.event}"
+        },
+        "outputs": {
+          "alert_analysis": "${analyze_alert.output}"
+        }
+      },
+      {
+        "step": 2,
+        "primitive": "retrieve_runbooks",
+        "description": "Fetch relevant runbooks from S3",
+        "inputs": {
+          "alert_analysis": "${analyze_alert.output}"
+        },
+        "outputs": {
+          "runbooks": "${retrieve_runbooks.output.runbooks}"
+        }
+      },
+      {
+        "step": 3,
+        "primitive": "propose_fix",
+        "description": "Use Bedrock to reason and select best remediation",
+        "inputs": {
+          "alert_analysis": "${analyze_alert.output}",
+          "runbooks": "${retrieve_runbooks.output.runbooks}"
+        },
+        "outputs": {
+          "remediation_plan": "${propose_fix.output}"
+        }
+      },
+      {
+        "step": 4,
+        "primitive": "execute_canary",
+        "description": "Apply fix in canary mode and collect metrics",
+        "inputs": {
+          "incident_id": "${trigger.incident_id}",
+          "remediation_plan": "${propose_fix.output}"
+        },
+        "outputs": {
+          "canary_result": "${execute_canary.output}"
+        }
+      },
+      {
+        "step": 5,
+        "primitive": "make_decision",
+        "description": "Decide whether to promote or rollback based on metrics",
+        "inputs": {
+          "canary_result": "${execute_canary.output}"
+        },
+        "outputs": {
+          "decision": "${make_decision.output.decision}"
+        }
+      },
+      {
+        "step": 6,
+        "primitive": "audit_trail",
+        "description": "Save comprehensive audit logs",
+        "inputs": {
+          "incident_id": "${trigger.incident_id}",
+          "alert_analysis": "${analyze_alert.output}",
+          "remediation_plan": "${propose_fix.output}",
+          "canary_result": "${execute_canary.output}",
+          "decision": "${make_decision.output.decision}"
+        },
+        "outputs": {
+          "audit_result": "${audit_trail.output}"
+        }
+      },
+      {
+        "step": 7,
+        "primitive": "update_learning",
+        "description": "Update runbook statistics for future learning",
+        "inputs": {
+          "runbook_id": "${propose_fix.output.runbook_id}",
+          "success": "${make_decision.output.decision == 'promote'}"
+        },
+        "outputs": {
+          "learning_result": "${update_learning.output}"
+        }
+      }
+    ]
+  },
+  "error_handling": {
+    "on_primitive_failure": {
+      "action": "rollback",
+      "log_to": "s3://audit_logs/errors/"
+    },
+    "on_bedrock_timeout": {
+      "action": "fallback_to_highest_success_rate_runbook",
+      "timeout_seconds": 30
+    },
+    "on_canary_failure": {
+      "action": "automatic_rollback",
+      "notify": true
+    }
+  },
+  "monitoring": {
+    "cloudwatch_metrics": [
+      "incident_count",
+      "remediation_success_rate",
+      "average_mttr",
+      "canary_success_rate",
+      "rollback_rate"
+    ],
+    "cloudwatch_logs": {
+      "log_group": "/aws/lambda/hermes-lite",
+      "retention_days": 30
+    }
+  }
+}

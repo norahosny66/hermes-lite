@@ -1,0 +1,15 @@
+{
+  "total_incidents": 30,
+  "baseline": {
+    "average_mttr_minutes": 20.41,
+    "success_rate_percent": 83.33
+  },
+  "hermes_lite": {
+    "average_mttr_minutes": 3.79,
+    "success_rate_percent": 96.67
+  },
+  "improvement": {
+    "mttr_reduction_percent": 81.45,
+    "success_rate_increase_percent": 13.33
+  }
+}

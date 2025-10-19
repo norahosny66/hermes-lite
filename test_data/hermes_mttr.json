@@ -1,0 +1,452 @@
+[
+  {
+    "incident_id": "INC-0028",
+    "alert_type": "high_memory",
+    "severity": "high",
+    "mttr_minutes": 5.64,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB002",
+    "success": true,
+    "confidence_score": 0.76,
+    "canary_metrics": {
+      "error_rate_improvement": 46.25,
+      "latency_improvement": 48.01,
+      "cpu_improvement": 57.36
+    }
+  },
+  {
+    "incident_id": "INC-0008",
+    "alert_type": "disk_space_low",
+    "severity": "critical",
+    "mttr_minutes": 7.17,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.92,
+    "canary_metrics": {
+      "error_rate_improvement": 36.73,
+      "latency_improvement": 45.74,
+      "cpu_improvement": 30.79
+    }
+  },
+  {
+    "incident_id": "INC-0029",
+    "alert_type": "disk_space_low",
+    "severity": "medium",
+    "mttr_minutes": 3.97,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.79,
+    "canary_metrics": {
+      "error_rate_improvement": 41.13,
+      "latency_improvement": 47.99,
+      "cpu_improvement": 64.48
+    }
+  },
+  {
+    "incident_id": "INC-0021",
+    "alert_type": "high_memory",
+    "severity": "critical",
+    "mttr_minutes": 3.98,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB002",
+    "success": true,
+    "confidence_score": 0.86,
+    "canary_metrics": {
+      "error_rate_improvement": 59.96,
+      "latency_improvement": 53.57,
+      "cpu_improvement": 44.0
+    }
+  },
+  {
+    "incident_id": "INC-0024",
+    "alert_type": "high_cpu",
+    "severity": "critical",
+    "mttr_minutes": 6.54,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.89,
+    "canary_metrics": {
+      "error_rate_improvement": 61.58,
+      "latency_improvement": 59.26,
+      "cpu_improvement": 64.39
+    }
+  },
+  {
+    "incident_id": "INC-0005",
+    "alert_type": "high_error_rate",
+    "severity": "high",
+    "mttr_minutes": 3.67,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.9,
+    "canary_metrics": {
+      "error_rate_improvement": 42.85,
+      "latency_improvement": 28.48,
+      "cpu_improvement": 49.41
+    }
+  },
+  {
+    "incident_id": "INC-0030",
+    "alert_type": "high_error_rate",
+    "severity": "critical",
+    "mttr_minutes": 4.9,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.89,
+    "canary_metrics": {
+      "error_rate_improvement": 69.96,
+      "latency_improvement": 44.39,
+      "cpu_improvement": 49.06
+    }
+  },
+  {
+    "incident_id": "INC-0002",
+    "alert_type": "disk_space_low",
+    "severity": "high",
+    "mttr_minutes": 3.42,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.95,
+    "canary_metrics": {
+      "error_rate_improvement": 55.89,
+      "latency_improvement": 55.0,
+      "cpu_improvement": 47.51
+    }
+  },
+  {
+    "incident_id": "INC-0017",
+    "alert_type": "high_cpu",
+    "severity": "medium",
+    "mttr_minutes": 1.75,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.96,
+    "canary_metrics": {
+      "error_rate_improvement": 51.52,
+      "latency_improvement": 35.05,
+      "cpu_improvement": 64.81
+    }
+  },
+  {
+    "incident_id": "INC-0006",
+    "alert_type": "high_error_rate",
+    "severity": "high",
+    "mttr_minutes": 4.95,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.96,
+    "canary_metrics": {
+      "error_rate_improvement": 67.71,
+      "latency_improvement": 32.34,
+      "cpu_improvement": 31.22
+    }
+  },
+  {
+    "incident_id": "INC-0016",
+    "alert_type": "high_error_rate",
+    "severity": "medium",
+    "mttr_minutes": 1.35,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.86,
+    "canary_metrics": {
+      "error_rate_improvement": 65.99,
+      "latency_improvement": 59.49,
+      "cpu_improvement": 41.54
+    }
+  },
+  {
+    "incident_id": "INC-0012",
+    "alert_type": "high_latency",
+    "severity": "high",
+    "mttr_minutes": 5.2,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB005",
+    "success": true,
+    "confidence_score": 0.78,
+    "canary_metrics": {
+      "error_rate_improvement": 66.84,
+      "latency_improvement": 42.89,
+      "cpu_improvement": 64.78
+    }
+  },
+  {
+    "incident_id": "INC-0026",
+    "alert_type": "high_cpu",
+    "severity": "medium",
+    "mttr_minutes": 2.2,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.77,
+    "canary_metrics": {
+      "error_rate_improvement": 58.27,
+      "latency_improvement": 49.79,
+      "cpu_improvement": 37.93
+    }
+  },
+  {
+    "incident_id": "INC-0018",
+    "alert_type": "high_error_rate",
+    "severity": "high",
+    "mttr_minutes": 2.61,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": false,
+    "confidence_score": 0.84,
+    "canary_metrics": {
+      "error_rate_improvement": 34.11,
+      "latency_improvement": 32.88,
+      "cpu_improvement": 43.91
+    }
+  },
+  {
+    "incident_id": "INC-0022",
+    "alert_type": "high_memory",
+    "severity": "critical",
+    "mttr_minutes": 7.87,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB002",
+    "success": true,
+    "confidence_score": 0.83,
+    "canary_metrics": {
+      "error_rate_improvement": 57.29,
+      "latency_improvement": 46.87,
+      "cpu_improvement": 28.81
+    }
+  },
+  {
+    "incident_id": "INC-0011",
+    "alert_type": "high_error_rate",
+    "severity": "critical",
+    "mttr_minutes": 3.15,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.81,
+    "canary_metrics": {
+      "error_rate_improvement": 34.43,
+      "latency_improvement": 34.17,
+      "cpu_improvement": 62.47
+    }
+  },
+  {
+    "incident_id": "INC-0001",
+    "alert_type": "disk_space_low",
+    "severity": "high",
+    "mttr_minutes": 3.24,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.77,
+    "canary_metrics": {
+      "error_rate_improvement": 60.89,
+      "latency_improvement": 59.65,
+      "cpu_improvement": 55.24
+    }
+  },
+  {
+    "incident_id": "INC-0019",
+    "alert_type": "high_cpu",
+    "severity": "high",
+    "mttr_minutes": 4.18,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.81,
+    "canary_metrics": {
+      "error_rate_improvement": 54.16,
+      "latency_improvement": 28.62,
+      "cpu_improvement": 55.72
+    }
+  },
+  {
+    "incident_id": "INC-0010",
+    "alert_type": "high_cpu",
+    "severity": "high",
+    "mttr_minutes": 3.52,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.8,
+    "canary_metrics": {
+      "error_rate_improvement": 55.13,
+      "latency_improvement": 41.27,
+      "cpu_improvement": 45.66
+    }
+  },
+  {
+    "incident_id": "INC-0004",
+    "alert_type": "high_error_rate",
+    "severity": "medium",
+    "mttr_minutes": 1.37,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB004",
+    "success": true,
+    "confidence_score": 0.92,
+    "canary_metrics": {
+      "error_rate_improvement": 34.91,
+      "latency_improvement": 44.67,
+      "cpu_improvement": 41.9
+    }
+  },
+  {
+    "incident_id": "INC-0027",
+    "alert_type": "high_memory",
+    "severity": "medium",
+    "mttr_minutes": 3.08,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB002",
+    "success": true,
+    "confidence_score": 0.77,
+    "canary_metrics": {
+      "error_rate_improvement": 35.7,
+      "latency_improvement": 51.49,
+      "cpu_improvement": 49.96
+    }
+  },
+  {
+    "incident_id": "INC-0003",
+    "alert_type": "high_cpu",
+    "severity": "medium",
+    "mttr_minutes": 1.71,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.87,
+    "canary_metrics": {
+      "error_rate_improvement": 61.77,
+      "latency_improvement": 58.43,
+      "cpu_improvement": 47.53
+    }
+  },
+  {
+    "incident_id": "INC-0009",
+    "alert_type": "disk_space_low",
+    "severity": "medium",
+    "mttr_minutes": 1.83,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.88,
+    "canary_metrics": {
+      "error_rate_improvement": 55.61,
+      "latency_improvement": 21.93,
+      "cpu_improvement": 27.57
+    }
+  },
+  {
+    "incident_id": "INC-0020",
+    "alert_type": "high_memory",
+    "severity": "medium",
+    "mttr_minutes": 1.94,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB002",
+    "success": true,
+    "confidence_score": 0.83,
+    "canary_metrics": {
+      "error_rate_improvement": 60.32,
+      "latency_improvement": 22.97,
+      "cpu_improvement": 37.28
+    }
+  },
+  {
+    "incident_id": "INC-0013",
+    "alert_type": "disk_space_low",
+    "severity": "medium",
+    "mttr_minutes": 1.89,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.87,
+    "canary_metrics": {
+      "error_rate_improvement": 63.12,
+      "latency_improvement": 41.49,
+      "cpu_improvement": 37.3
+    }
+  },
+  {
+    "incident_id": "INC-0007",
+    "alert_type": "high_cpu",
+    "severity": "critical",
+    "mttr_minutes": 7.09,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.9,
+    "canary_metrics": {
+      "error_rate_improvement": 30.36,
+      "latency_improvement": 34.48,
+      "cpu_improvement": 63.84
+    }
+  },
+  {
+    "incident_id": "INC-0023",
+    "alert_type": "high_latency",
+    "severity": "high",
+    "mttr_minutes": 5.71,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB005",
+    "success": true,
+    "confidence_score": 0.94,
+    "canary_metrics": {
+      "error_rate_improvement": 40.35,
+      "latency_improvement": 28.47,
+      "cpu_improvement": 58.47
+    }
+  },
+  {
+    "incident_id": "INC-0015",
+    "alert_type": "disk_space_low",
+    "severity": "medium",
+    "mttr_minutes": 1.56,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.76,
+    "canary_metrics": {
+      "error_rate_improvement": 45.61,
+      "latency_improvement": 34.98,
+      "cpu_improvement": 34.18
+    }
+  },
+  {
+    "incident_id": "INC-0014",
+    "alert_type": "high_cpu",
+    "severity": "high",
+    "mttr_minutes": 4.67,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB001",
+    "success": true,
+    "confidence_score": 0.97,
+    "canary_metrics": {
+      "error_rate_improvement": 38.71,
+      "latency_improvement": 35.75,
+      "cpu_improvement": 48.44
+    }
+  },
+  {
+    "incident_id": "INC-0025",
+    "alert_type": "disk_space_low",
+    "severity": "critical",
+    "mttr_minutes": 3.39,
+    "remediation_method": "hermes-lite",
+    "runbook_used": "RB003",
+    "success": true,
+    "confidence_score": 0.77,
+    "canary_metrics": {
+      "error_rate_improvement": 60.88,
+      "latency_improvement": 23.43,
+      "cpu_improvement": 49.53
+    }
+  }
+]

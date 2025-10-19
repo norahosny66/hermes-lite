@@ -1,0 +1,126 @@
+
+{
+  "id": "RB005",
+  "title": "High Latency Remediation",
+  "version": "1.1.0",
+  "last_updated": "2024-10-15",
+  "applicable_alerts": [
+    "high_latency",
+    "slow_response",
+    "p99_latency_exceeded"
+  ],
+  "applicable_services": [
+    "web-service",
+    "api-service",
+    "database-service"
+  ],
+  "applicable_metrics": [
+    "ResponseTime",
+    "TargetResponseTime",
+    "p99_latency_ms"
+  ],
+  "severity_levels": [
+    "medium",
+    "high"
+  ],
+  "description": "Remediation for high latency issues. Addresses slow queries, resource contention, and network problems.",
+  "prerequisites": {
+    "required_permissions": [
+      "ecs:UpdateService",
+      "cloudwatch:GetMetricData",
+      "rds:DescribeDBInstances"
+    ],
+    "required_tools": [
+      "aws-cli"
+    ]
+  },
+  "remediation_steps": [
+    {
+      "step": 1,
+      "action": "identify_slow_endpoints",
+      "description": "Identify which endpoints are experiencing high latency",
+      "commands": [
+        "aws cloudwatch get-metric-statistics --namespace AWS/ApplicationELB --metric-name TargetResponseTime --dimensions Name=LoadBalancer,Value=app/web-lb --start-time $(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Average,Maximum"
+      ],
+      "expected_outcome": "List of slow endpoints identified"
+    },
+    {
+      "step": 2,
+      "action": "check_database_performance",
+      "description": "Check for slow database queries",
+      "commands": [
+        "aws rds describe-db-instances --db-instance-identifier production-db",
+        "aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name DatabaseConnections --dimensions Name=DBInstanceIdentifier,Value=production-db --start-time $(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Average"
+      ],
+      "expected_outcome": "Database performance metrics"
+    },
+    {
+      "step": 3,
+      "action": "scale_out_service",
+      "description": "Scale out to distribute load and reduce latency",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --desired-count 6"
+      ],
+      "expected_outcome": "Service scaled to 6 instances",
+      "rollback": "aws ecs update-service --cluster production --service web-service --desired-count 3"
+    },
+    {
+      "step": 4,
+      "action": "enable_caching",
+      "description": "Enable or increase cache TTL to reduce backend load",
+      "commands": [
+        "aws elasticache modify-cache-cluster --cache-cluster-id web-cache --apply-immediately"
+      ],
+      "expected_outcome": "Cache configuration updated",
+      "rollback": "Revert cache configuration"
+    },
+    {
+      "step": 5,
+      "action": "optimize_connection_pool",
+      "description": "Increase database connection pool size",
+      "commands": [
+        "aws ecs update-service --cluster production --service web-service --task-definition web-service:latest --environment-overrides name=DB_POOL_SIZE,value=50"
+      ],
+      "expected_outcome": "Connection pool increased",
+      "rollback": "Revert to previous pool size"
+    },
+    {
+      "step": 6,
+      "action": "verify_latency",
+      "description": "Verify latency has improved",
+      "commands": [
+        "aws cloudwatch get-metric-statistics --namespace AWS/ApplicationELB --metric-name TargetResponseTime --start-time $(date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%S) --end-time $(date -u +%Y-%m-%dT%H:%M:%S) --period 60 --statistics Average"
+      ],
+      "expected_outcome": "P99 latency below 300ms"
+    }
+  ],
+  "rollback_procedure": {
+    "description": "Rollback if changes don't improve latency",
+    "steps": [
+      "Scale back to original instance count",
+      "Revert cache configuration",
+      "Restore original connection pool size"
+    ]
+  },
+  "success_criteria": {
+    "p99_latency_below_ms": 300,
+    "p50_latency_below_ms": 100,
+    "error_rate_below": 0.01
+  },
+  "estimated_mttr_minutes": 6,
+  "risk_level": "low",
+  "requires_approval": false,
+  "tags": [
+    "latency",
+    "performance",
+    "scaling",
+    "auto-remediation"
+  ],
+  "related_runbooks": [
+    "RB001",
+    "RB004"
+  ],
+  "references": [
+    "https://aws.amazon.com/blogs/database/best-practices-for-amazon-rds-for-postgresql-connection-pooling/"
+  ]
+}
